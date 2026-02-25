@@ -22,9 +22,10 @@ def create_connection(db_file):
     return None
 
 
-def create_table(db_file, query):
+def create_table(db_file, query, field_parameters=()):
     """
     creates the table or the results from a specified database with the query(command)
+    :param field_parameters:
     :param db_file: a string that contains the database location
     :param query: a sqlite3 command that we will execute that contains the needs
     :return:
@@ -32,7 +33,10 @@ def create_table(db_file, query):
     con = create_connection(db_file)
     cur = con.cursor()
 
-    cur.execute(query)
+    if field_parameters:
+        cur.execute(query, field_parameters)
+    else:
+        cur.execute(query)
     results = cur. fetchall()
     con.close()
     return results
@@ -47,7 +51,6 @@ def render_homepage():
 def render_menu_page():
     query = "SELECT * FROM products"
     results = create_table(DATABASE, query)
-    print(results)
     return render_template('menu.html', menu=results)
 
 

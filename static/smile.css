@@ -91,6 +91,8 @@ a, a:visited {
 }
 
 .product-box {
+    animation: fadeIn both;
+
     /*width: 13vw;*/
     width: 32%;
     /*float: left;*/
@@ -209,8 +211,40 @@ table {
     }
 }
 
-
+/* CSS for the categories tab in the navigation */
 .categories {
-    border: 1px solid rgba(189,195,199,1.0);
+    /* ensures the children (anchor tags) are well placed */
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 100%;
+
+    padding: 10px;
+
     color: rgba(44,62,80,1.0);
+    list-style-type: none;
+}
+
+.categories a{
+    padding: 10px;
+    display: block;
+    border: 2px solid black;
+}
+
+.categories a:hover {
+    background-color: lightgray;
+    transform: scale(1.05);
+}
+
+/* ANIMATIONS */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(100px);
+
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }

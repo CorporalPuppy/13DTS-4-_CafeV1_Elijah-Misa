@@ -1,16 +1,17 @@
 {% extends 'base.html' %}
 
 {% block pageheading %}
-
-menu
     <p>Welcome to Wellington College's Worst Cafe</p>
     <div class="categories">
         {% for cat in list_of_categories %}
-            <li> <a href="/menu/{{ cat[0] }}"> {{ cat[1] }}</a> </li>
+            <div>
+                <a href="/menu/{{ cat[0] }}"> {{ cat[1] }}</a>
+            </div>
         {% endfor %}
     </div>
 
 {% endblock %}
+
 
 {% block main %}
 

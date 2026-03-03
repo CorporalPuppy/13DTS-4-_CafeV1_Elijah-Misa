@@ -1,13 +1,20 @@
 {% extends 'base.html' %}
 
 {% block pageheading %}
+
 menu
+    <p>Welcome to Wellington College's Worst Cafe</p>
+    <div class="categories">
+        {% for cat in list_of_categories %}
+            <li> <a href="/menu/{{ cat[0] }}"> {{ cat[1] }}</a> </li>
+        {% endfor %}
+    </div>
+
 {% endblock %}
 
 {% block main %}
 
     <div class="products">
-
         {% for product in menu %}
             <div class="product-box">
                 <h3 class="product-box-heading">{{ product[1] }}</h3>
@@ -15,7 +22,6 @@ menu
                 <p class="product-box-info">{{ product[2] }}</p>
             </div>
         {% endfor %}
-
     </div>
 
 {% endblock %}

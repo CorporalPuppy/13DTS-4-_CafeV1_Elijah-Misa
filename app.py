@@ -47,11 +47,13 @@ def render_homepage():
     return render_template('home.html')
 
 
-@app.route('/menu')
-def render_menu_page():
-    query = "SELECT * FROM products"
-    results = create_table(DATABASE, query)
-    return render_template('menu.html', menu=results)
+@app.route('/menu/<cat_id>')
+def render_menu_page(cat_id):
+    query = "SELECT * FROM products WHERE fk_cat_id=?"
+    query_cat_list = "SELECT * FROM categories"
+    product_list = create_table(DATABASE, query, field_parameters=(cat_id,))
+    cat_list = create_table(DATABASE, query_cat_list)
+    return render_template('menu.html', menu=product_list, list_of_categories=cat_list)
 
 
 @app.route('/contact')

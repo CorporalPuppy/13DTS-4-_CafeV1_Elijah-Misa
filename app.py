@@ -61,6 +61,16 @@ def render_contact_page():
     return render_template('contact.html')
 
 
+@app.route('/login', methods=['POST', 'GET'])
+def render_login_page():
+    return render_template('login.html')
+
+
+@app.route('/signup', methods=['POST', 'GET'])
+def render_signup_page():
+    return render_template('signup.html')
+
+
 # MAIN APP
 if __name__ == "__main__":
     app.run(host='0.0.0.0', debug=True)

@@ -68,6 +68,8 @@ def render_login_page():
 
 @app.route('/signup', methods=['POST', 'GET'])
 def render_signup_page():
+    if request.method == 'POST':
+        first_name = request
     return render_template('signup.html')
 
 

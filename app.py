@@ -80,7 +80,13 @@ def render_signup_page():
         if len(user_password) < 8:
             return redirect("\signup?error=passwords+do+not+exceed+8+characters")
 
-        query_insert = ""
+        con = create_connection(DATABASE)
+        query = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
+        cur = con.cursor()
+        cur.execute(query, (user_first_name, user_last_name, user_email, user_password))
+        con.commit()
+        con.close()
+
     return render_template('signup.html')
 
 

@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect
+from flask import Flask, render_template, request, redirect, session
 import sqlite3
 from sqlite3 import Error
 from flask_bcrypt import Bcrypt
@@ -67,15 +67,23 @@ def render_contact_page():
 @app.route('/login', methods=['POST', 'GET'])
 def render_login_page():
     if request.method == "POST":
-        user_email = request.form.get("user_email").strip().lower()
-        user_password = request.form.get("user_password")
+        email_entered = request.form.get("user_email").strip().lower()
+        password_entered = request.form.get("user_password")
 
-        query = "SELECT email, password FROM users WHERE email=?"
-        user_info = create_table(DATABASE, query, (user_email,))
-
+        query = "SELECT user_id, first_name, password FROM users WHERE email=?"
+        user_info = create_table(DATABASE, query, (email_entered,))
         try:
-            user_id = user_info[0]
+            user_id, first_name, user_password = user_info[0]
+        except IndexError:
+            return redirect("/login?error=email+or+password+invalid")
 
+        if not bcrypt.check_password_hash(user_password, password_entered):
+            return redirect("/login?error=email+or+password+invalid")
+
+        session["email"] = email_entered
+        session["user_id"] = user_id
+        session["first_name"] = first_name
+        return redirect("/")
     return render_template('login.html')
 
 

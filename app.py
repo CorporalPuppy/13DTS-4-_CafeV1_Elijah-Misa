@@ -11,6 +11,15 @@ app.secret_key = "lordofthemysteries"
 
 
 # FUNCTIONS
+def is_logged_in():
+    if session.get("user_id") is None:
+        print("Not Logged In")
+        return False
+    else:
+        print("Logged In")
+        return True
+
+
 def create_connection(db_file):
     """
     creates a connection with the specified database
@@ -47,7 +56,7 @@ def create_table(db_file, query, field_parameters=()):
 
 @app.route('/')
 def render_homepage():
-    return render_template('home.html')
+    return render_template('home.html', logged_in=is_logged_in())
 
 
 @app.route('/menu/<cat_id>')
@@ -56,16 +65,19 @@ def render_menu_page(cat_id):
     query_cat_list = "SELECT * FROM categories"
     product_list = create_table(DATABASE, query, field_parameters=(cat_id,))
     cat_list = create_table(DATABASE, query_cat_list)
-    return render_template('menu.html', menu=product_list, list_of_categories=cat_list)
+    return render_template('menu.html', menu=product_list, list_of_categories=cat_list, logged_in=is_logged_in())
 
 
 @app.route('/contact')
 def render_contact_page():
-    return render_template('contact.html')
+    return render_template('contact.html', logged_in=is_logged_in())
 
 
 @app.route('/login', methods=['POST', 'GET'])
 def render_login_page():
+    if is_logged_in():
+        return redirect("/")
+
     if request.method == "POST":
         email_entered = request.form.get("user_email").strip().lower()
         password_entered = request.form.get("user_password")
@@ -84,7 +96,7 @@ def render_login_page():
         session["user_id"] = user_id
         session["first_name"] = first_name
         return redirect("/")
-    return render_template('login.html')
+    return render_template('login.html', logged_in=is_logged_in())
 
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -116,7 +128,15 @@ def render_signup_page():
         con.commit()
         con.close()
         return redirect("/login")
-    return render_template('signup.html')
+    return render_template('signup.html', logged_in=is_logged_in())
+
+
+@app.route("/logout")
+def logout():
+    print(session)
+    session.clear()
+    print(session)
+    return redirect("/?message=See+You+Next+Time")
 
 
 # MAIN APP

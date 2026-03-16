@@ -1,10 +1,13 @@
 from flask import Flask, render_template, request, redirect
 import sqlite3
 from sqlite3 import Error
+from flask_bcrypt import Bcrypt
 
 app = Flask(__name__)
 
 DATABASE = "cafe_db"
+bcrypt = Bcrypt(app)
+app.secret_key = "lordofthemysteries"
 
 
 # FUNCTIONS
@@ -63,6 +66,16 @@ def render_contact_page():
 
 @app.route('/login', methods=['POST', 'GET'])
 def render_login_page():
+    if request.method == "POST":
+        user_email = request.form.get("user_email").strip().lower()
+        user_password = request.form.get("user_password")
+
+        query = "SELECT email, password FROM users WHERE email=?"
+        user_info = create_table(DATABASE, query, (user_email,))
+
+        try:
+            user_id = user_info[0]
+
     return render_template('login.html')
 
 
@@ -80,13 +93,15 @@ def render_signup_page():
         if len(user_password) < 8:
             return redirect("\signup?error=passwords+do+not+exceed+8+characters")
 
+        hashed_password = bcrypt.generate_password_hash(user_password)
+
         con = create_connection(DATABASE)
         query = "INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)"
         cur = con.cursor()
-        cur.execute(query, (user_first_name, user_last_name, user_email, user_password))
+        cur.execute(query, (user_first_name, user_last_name, user_email, hashed_password))
         con.commit()
         con.close()
-
+        return redirect("/login")
     return render_template('signup.html')
 
 

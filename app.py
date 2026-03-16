@@ -101,6 +101,12 @@ def render_signup_page():
         if len(user_password) < 8:
             return redirect("\signup?error=passwords+do+not+exceed+8+characters")
 
+        # check if account already exists
+        check_query = "SELECT * FROM users WHERE email=?"
+        results = create_table(DATABASE, check_query, (user_email,))
+        if results[0][3] == user_email:
+            return redirect("/signup?error=account+already+exists")
+
         hashed_password = bcrypt.generate_password_hash(user_password)
 
         con = create_connection(DATABASE)
